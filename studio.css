@@ -1,15 +1,14 @@
 /* Signature, editorial lead and portrait tools */
-.head .wordmark{order:3;width:clamp(147px,15vw,223px);position:relative;aspect-ratio:920/166}
+.head .wordmark{width:clamp(147px,15vw,223px);position:relative;aspect-ratio:920/166}
 .wordmark :is(video,img){position:absolute;width:100%;inset:0;height:100%;object-fit:contain}
 .wordmark img{width:93%;left:3.5%;top:-3%}
 .wordmark video{opacity:0;mix-blend-mode:darken}
 .wordmark.playing img{opacity:0}.wordmark.playing video{opacity:1}
-.header-actions{flex-direction:row-reverse}.header-actions .talk{margin:0 8px 0 0}
 nav .sh,nav.ai-nav .ico,.ai-nav .ico,#filters [data-filter=ai] .ico,.ai-text .eyebrow .ico{width:1.65em;--dot:currentColor}
 .seal .sh{width:66%;color:var(--dark);--dot:var(--dark)}
 .business .sh{width:1.4em}.business .contact-arrow{justify-self:end;font-size:1.55em;color:var(--accent)}
-@media(min-width:761px){nav{left:52%}}
-@media(min-width:761px) and (max-width:1030px){.header-actions .talk{display:none}nav{left:46%}}
+@media(min-width:761px){nav{left:50%}}
+@media(min-width:761px) and (max-width:1030px){.header-actions .talk{display:none}nav{left:54%}}
 .rise{display:inline-block;animation:typeset .78s var(--curve) both}
 .rise:nth-of-type(2){animation-delay:.09s}
 @keyframes typeset{from{opacity:0;translate:0 .25em;letter-spacing:-.088em;clip-path:inset(0 -10% 100% -10%)}to{clip-path:inset(-20%)}} 
@@ -79,7 +78,7 @@ nav .sh,nav.ai-nav .ico,.ai-nav .ico,#filters [data-filter=ai] .ico,.ai-text .ey
 @keyframes ripple{from{scale:.1;opacity:1}to{scale:1.35;opacity:0}}
 #coverage{width:100%;accent-color:var(--accent)}
 @media(max-width:760px){
- .head{height:64px}.head .wordmark{width:clamp(125px,39vw,184px)}.hamburger{margin:0 3px 0 -8px}
+ .head{height:64px}.head .wordmark{width:clamp(125px,39vw,184px)}.hamburger{margin:0 -8px 0 3px}
  .hero{padding-block:12px 24px}.world-link{order:8;margin:9px 0 0;font-size:.89rem}
  .studio{width:min(74%,33svh,340px);margin:10px 0 14px}
  .numbers button{text-align:center;justify-items:center}.numbers strong{justify-content:center}

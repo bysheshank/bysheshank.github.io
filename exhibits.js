@@ -32,7 +32,7 @@ function enter(){
 $('.world-link').onclick=enter;
 $('.dismiss',world).onclick=()=>world.close();
 window.addEventListener('resize',resizeRoom);
-function turn(k){look(Math.round(spin)+k);play('turn')}
+function turn(k){look(Math.round(spin)+k)}
 $('#room-next').onclick=()=>turn(1);$('#room-prev').onclick=()=>turn(-1);
 world.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}};
 room.onpointerdown=e=>{if(!e.isPrimary)return;startX=e.clientX;from=spin;room.setPointerCapture(e.pointerId)};
@@ -40,7 +40,7 @@ room.onpointermove=e=>{if(startX!=null&&e.isPrimary)look(from+(startX-e.clientX)
 room.onpointerup=e=>{
  if(startX==null||!e.isPrimary)return;
  const dx=e.clientX-startX;startX=null;
- if(Math.abs(dx)>20){look(Math.round(from)-Math.sign(dx)*Math.max(1,Math.round(Math.abs(from-spin))));play('turn')}
+ if(Math.abs(dx)>20){look(Math.round(from)-Math.sign(dx)*Math.max(1,Math.round(Math.abs(from-spin))))}
  else{look(Math.round(spin));if(e.clientX<room.clientWidth*.18)turn(-1);else if(e.clientX>room.clientWidth*.82)turn(1);else $('#room-open').click()}
 };
 room.onpointercancel=()=>{startX=null;look(Math.round(spin))};

@@ -48,37 +48,6 @@ localTime();setInterval(localTime,30000);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!viewer.open)toggleMenu(false)});
 window.addEventListener('resize',()=>{if(innerWidth>760)toggleMenu(false)});
 
-// Short recorded effects load only on request. Never autoplay sound.
-const effects={};
-let audible=false;
-function play(key){
- if(!audible)return;
- const clip=effects[key];
- if(!clip)return;
- try{clip.currentTime=0;clip.play().catch(()=>{});}catch{}
-}
-$('#sound').onclick=()=>{
-  audible=!audible;
-  if(audible&&!effects.tick){
-    ['snap','tap','press','turn','pop','tick'].forEach(k=>{
-      const sound=new Audio('./sound/'+k+'.mp3');sound.preload='auto';sound.volume=.47;effects[k]=sound;
-    });
-  }
-  if(!audible)Object.values(effects).forEach(a=>a.pause());
-  $('#sound').setAttribute('aria-pressed',audible);
-  play('pop');announce(audible?'Sound on':'Sound off');
-};
-document.addEventListener('click',event=>{
- const ctl=event.target.closest('button,a');
- if(!ctl||ctl.disabled||ctl.id==='sound')return;
- if(ctl.closest('#thumbnails')||ctl.matches('.step,[data-side]'))play('turn');
- else if(ctl.matches('.project,[href^="#project/"]'))play('snap');
- else if(ctl.matches('[download],#exit,.talk'))play('press');
- else if(ctl.matches('[data-filter],#guides'))play('pop');
- else if(ctl.matches('.feature,.scale button'))play('tick');
- else play('tap');
-},true);
-
 if(!reduced()){
  const started=performance.now();
  const counters=$$('[data-count]');
@@ -118,7 +87,6 @@ $$('.proof-content').forEach(host=>{
  layer.append(src);host.append(layer);
 });
 $('#split').oninput=e=>$('.proof').style.setProperty('--split',e.target.value+'%');
-$('#split').onchange=()=>play('turn');
 $$('.switch button').forEach(b=>b.onclick=()=>{
  const print=b.dataset.side==='print';
  $('.swapper').dataset.side=b.dataset.side;
@@ -345,7 +313,7 @@ viewer.addEventListener('keydown',e=>{
  if(viewer.classList.contains("showing"))return;
  const actions={ArrowLeft:()=>changePage(position-1),ArrowRight:()=>changePage(position+1),Home:()=>changePage(0),End:()=>changePage(current.pages.length-1),'+':()=>zoom(scale*1.55),'=':()=>zoom(scale*1.55),'-':()=>zoom(scale/1.55),'0':()=>zoom(1)};
  if(e.ctrlKey||e.metaKey||e.altKey||!Object.hasOwn(actions,e.key))return;
- e.preventDefault();actions[e.key]();play(e.key.startsWith('Arrow')?'turn':'tick');
+ e.preventDefault();actions[e.key]();
 });
 function centre(e){
  const r=stage.getBoundingClientRect();
@@ -380,9 +348,9 @@ function release(e){
  if(!start)return;
  const [x,y]=centre(e),a=x-start.x,b=y-start.y,duration=performance.now()-start.time;
  start=null;
- if(Math.hypot(a,b)<7&&duration<480){zoom(scale===1?2.3:1,x,y);play('tick');}
+ if(Math.hypot(a,b)<7&&duration<480){zoom(scale===1?2.3:1,x,y);}
  else if(scale===1&&Math.abs(a)>45&&Math.abs(a)>Math.abs(b)*1.35){
-   changePage(position+(a>0?-1:1));play('turn');
+   changePage(position+(a>0?-1:1));
  }
 }
 stage.addEventListener('pointerup',release);
