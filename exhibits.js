@@ -41,7 +41,9 @@ function paint(at){
   const d=distance(i,at),a=step*d,abs=Math.abs(d);
   wall.hidden=abs>2.45;
   if(wall.hidden)return;
-  wall.style.transform='translate3d('+radius*Math.sin(a)+'px,0,'+radius*(Math.cos(a)-1)+'px) rotateY('+a+'rad)';
+  // Composite walls independently so the browser never cuts intersecting edges.
+  wall.style.zIndex=String(1000-Math.round(abs*100));
+  wall.style.transform='perspective(var(--pers)) translate3d('+radius*Math.sin(a)+'px,0,'+radius*(Math.cos(a)-1)+'px) rotateY('+a+'rad)';
   wall.style.setProperty('--shade',Math.min(.53,abs*.31));
  });
 }
