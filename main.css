@@ -22,7 +22,7 @@ h2{font-size:clamp(2.3rem,3.65vw,3.65rem);line-height:1.04;letter-spacing:-.062e
 .head,.header-actions,nav,.wordmark,.talk,.hero-actions,.resume-link,.button,.work-head,#filters,.section-line,.section-line .eyebrow,.contact-row,.footer-nav,.close-case,.case-head,.zoom-controls{display:flex;align-items:center}
 .head{height:clamp(80px,6.75vw,106px);position:relative;justify-content:space-between;z-index:4}
 .wordmark{font:700 clamp(1.6rem,1.95vw,2rem)/1 Poppins,Display,Arial,sans-serif;letter-spacing:-.072em;gap:.26em}
-.wordmark svg{width:1.25em;height:1.25em;color:var(--accent);transition:transform .55s var(--curve)}
+.wordmark .no-icon{width:1.25em;height:1.25em;color:var(--accent);transition:transform .55s var(--curve)}
 .wordmark:hover svg{transform:rotate(90deg)}
 nav{gap:clamp(28px,3.35vw,58px);font-size:1rem;letter-spacing:-.025em;position:absolute;left:50%;transform:translateX(-50%)}
 nav a,.footer-nav a,.resume-link span{position:relative}
@@ -52,8 +52,8 @@ h1 .period{margin-left:.01em}
 .collage{position:relative;flex:none;width:92%;aspect-ratio:556/552;isolation:isolate;background:var(--bg);user-select:none;pointer-events:none;transform:translate(1.5%,-.5%)}
 .art-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hero-portrait{position:absolute;left:8%;top:-5.65%;width:84%;height:auto;clip-path:ellipse(57% 57% at 50% 43%);mask-image:linear-gradient(to bottom,transparent 0%,#000 5.5%);mix-blend-mode:darken}
-.sculpture{position:absolute;top:7%;left:78.8%;width:19.5%;aspect-ratio:1}
-.star{width:100%;height:100%;overflow:visible;transform:rotate(var(--twist,0deg));transition:transform .6s var(--curve)}
+
+
 .scribble{transform:translate(var(--loop,0),0);transition:transform .5s var(--curve)}
 .hero-copy,.collage{animation:enter .6s var(--curve) both}
 .collage{animation-delay:.06s}
@@ -87,13 +87,13 @@ h1{font-size:clamp(4.2rem,8.32vw,8.15rem);line-height:.935;letter-spacing:-.07em
 .numbers div{display:grid;gap:.22em;line-height:1.15}
 .numbers div+div{border-left:1px solid var(--rule);padding-left:clamp(17px,1.94vw,32px);margin-left:clamp(17px,1.94vw,32px)}
 .numbers strong{font:700 clamp(2.08rem,3.17vw,3.28rem)/1 Display,Arial,sans-serif;color:#e8491a;letter-spacing:-.065em}
-.numbers div>span{font-size:clamp(.825rem,1.05vw,1rem);color:#43433f;letter-spacing:-.018em}
+.numbers button>span{font-size:clamp(.825rem,1.05vw,1rem);color:#43433f;letter-spacing:-.018em}
 .hero-actions{margin-top:clamp(24px,2.15vw,38px);gap:clamp(20px,2.3vw,38px)}
 .resume-link:hover .ico{animation:drop .53s var(--curve)}
 @keyframes drop{35%{translate:0 5px}65%{translate:0 -2px}}
 .studio{align-self:center}
 .collage{width:98%;transform:translate(1%,-.7%)}
-.sculpture{animation:drift 6s infinite ease-in-out}
+
 @keyframes drift{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -6%;rotate:6deg}}
 .button{position:relative;isolation:isolate;overflow:hidden;translate:var(--mx,0) var(--my,0);transition:translate .36s var(--curve),color .3s,transform .31s var(--curve)}
 .button:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--dark);clip-path:circle(0 at var(--spot,50%) 120%);transition:clip-path .48s var(--curve)}
@@ -311,7 +311,7 @@ dialog[open]{animation:unfold .19s var(--curve) both}
  .header-actions{gap:0}.talk{margin-left:5px;min-height:39px;padding-inline:1rem;font-size:.92rem}.talk .ico{display:none}
  .specialties{font-size:.92rem;gap:.52em}
  .numbers div+div{margin-left:14px;padding-left:14px}
- .numbers div>span{font-size:.75rem}.numbers strong{font-size:1.85rem}
+ .numbers button>span{font-size:.75rem}.numbers strong{font-size:1.85rem}
  .hero-actions .button{padding-inline:1.2rem}.hero-actions a{font-size:.88rem;min-height:44px}
  .pager{font-size:.7rem}.project-info .jump{width:32px;height:32px}.project-info .jump svg{width:17px}
  .ai-text h2{font-size:7.4vw}.ai-text .eyebrow{font-size:.69rem;gap:.6em;letter-spacing:.025em}.proof-wrap{width:100%}
@@ -352,7 +352,7 @@ dialog[open]{animation:unfold .19s var(--curve) both}
  .numbers{order:6;margin:0;width:100%;max-width:450px;display:grid;grid-template-columns:1fr 1fr 1.18fr}
  .numbers div+div{margin:0;padding:0}.numbers div{gap:.3em}
  .numbers strong{font-size:clamp(1.8rem,7.9vw,2.3rem)}
- .numbers div>span{font-size:clamp(.69rem,2.98vw,.86rem)}
+ .numbers button>span{font-size:clamp(.69rem,2.98vw,.86rem)}
  .hero-actions{order:7;gap:5vw;margin-top:23px}.hero-actions a{font-size:clamp(.82rem,3.58vw,1rem);min-height:46px}
  .hero-actions .button{padding-inline:1.17em}
  .work{padding-top:28px;padding-bottom:44px}
@@ -412,7 +412,7 @@ dialog[open]{animation:unfold .19s var(--curve) both}
 @media(max-width:365px){
  :root{--pad:4.5vw}
  .hero-actions{gap:4vw}.hero-actions .button{padding-inline:1em}.hero-actions a{font-size:.78rem}
- .numbers div>span{font-size:.63rem}
+ .numbers button>span{font-size:.63rem}
  .specialties{font-size:.78rem}.hero-label{font-size:.68rem}
  .work-head{gap:4px}.views{gap:2px}#filters button{font-size:.76rem}
  .project-info{gap:6px}.pager{font-size:.62rem}
