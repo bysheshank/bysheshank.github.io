@@ -142,7 +142,7 @@ async function startExhibit(){
  if(kind==='jewels'){
   box.innerHTML='<div class="lux"><div class="ring"></div><div class="lid"></div></div>';
   $('.lid',box).append(img);
-  draw=f=>{box.style.setProperty('--lid',(-f*103)+'deg');btn.textContent=f>.54?'Close box':'Lift lid'};
+  draw=f=>{box.style.setProperty('--lid',(f*105)+'deg');box.style.setProperty('--lift',Math.min(1,f*1.6));box.style.setProperty('--flip',f>.31?'180deg':'0deg');btn.textContent=f>.54?'Close box':'Lift lid'};
  }else if(kind==='social'){
   box.innerHTML='<div class="phone-shell"><div class="phone-feed"></div></div>';
   let feed=$('.phone-feed',box);
