@@ -47,7 +47,7 @@ const projects = [
   {id:'gk-social',name:'GK Jewellers Social',type:'social',kind:'Facebook campaign concept',layout:'social',
    note:'A social media application of the jewellery identity, also shown in the full brand presentation.',
    pages:[['gk-11','Facebook post mockups']]},
-  {id:'ink-portrait',name:'Self-portrait in Ink',type:'ai',kind:'AI Creative Studio',layout:'inkproof',
+  {id:'ink-portrait',gallery:false,name:'Self-portrait in Ink',type:'ai',kind:'AI Creative Studio',layout:'inkproof',
    note:'An AI-assisted self-portrait made with ChatGPT for this portfolio.',
-   pages:[['sheshank-gourshetty','Digital ink portrait']]}
+   pages:[['sheshank-smile','Digital ink portrait']]}
 ];

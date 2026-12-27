@@ -1,57 +1,141 @@
 'use strict';
 (()=>{
-// The room is a regular polygon. A turn moves the camera by exactly one wall.
-const world=$('#world'),room=$('#room'),gallery=$('.gallery'),N=projects.length,step=360/N;
-let spin=0,radius=0,startX,from,returnRoom=false;
-const wrap=n=>(n%N+N)%N;
-function look(at,smooth=true){
- spin=at;const active=wrap(Math.round(at)),p=projects[active];
- gallery.style.transition=smooth&&!reduced()?'transform .72s cubic-bezier(.15,.7,.19,1)':'none';
- gallery.style.transform='translateZ('+radius+'px) rotateY('+at*step+'deg)';
- $('.room-caption small').textContent=pad(active+1)+' / '+N+'   ·   '+p.kind;
+// A faceted exhibition wall. Links from the regular portfolio keep the full catalogue.
+const world=$('#world'),room=$('#room'),gallery=$('.gallery',room),rail=$('#room-progress');
+const collection=projects.filter(p=>p.gallery!==false),N=collection.length;
+const wrap=n=>((n%N)+N)%N;
+const distance=(to,from)=>wrap(to-from+N/2)-N/2;
+let spin=0,destination=0,returnRoom=false,drag=null,tween=0,radius=0;
+const walls=[],tabs=[],step=2*Math.PI/Math.max(10,N);
+window.activeExhibition=()=>returnRoom?collection:null;
+
+function build(){
+ collection.forEach((p,i)=>{
+  const key=p.cover||p.pages[0][0];
+  const wall=document.createElement('div'),print=new Image(),tab=document.createElement('button');
+  wall.className='wall';
+  wall.innerHTML='<div class="track"></div><div class="gallery-frame"></div><span class="plaque">'+pad(i+1)+'</span>';
+  print.alt='';print.draggable=false;print.decoding='async';
+  print.onload=()=>wall.style.setProperty('--aspect',print.naturalWidth/print.naturalHeight);
+  print.onerror=()=>{print.onerror=null;print.src=media(key)};
+  print.src='./covers/'+key+'.webp';
+  $('.gallery-frame',wall).append(print);
+  walls.push(wall);gallery.append(wall);
+  tab.setAttribute('aria-label',p.name);tab.title=p.name;
+  const thumb=new Image();thumb.alt='';thumb.draggable=false;thumb.src=media(key,true);
+  tab.append(thumb);tab.onclick=()=>select(i);tabs.push(tab);rail.append(tab)
+ })
+}
+function caption(){
+ const i=wrap(destination),p=collection[i];
+ $('#room-count').textContent=pad(i+1)+' / '+pad(N);
+ $('.room-caption small').textContent=p.kind;
  $('.room-caption h2').textContent=p.name;
- $$('#room-progress button').forEach((el,i)=>el.setAttribute('aria-current',active===i));
- $$('.wall img').forEach((img,i)=>{if(!img.getAttribute('src')&&Math.abs(wrap(i-active+N/2)-N/2)<=2)img.src=img.dataset.src});
+ tabs.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+ const t=tabs[i];
+ rail.scrollTo({left:rail.scrollLeft+t.getBoundingClientRect().left-rail.getBoundingClientRect().left+(t.offsetWidth-rail.clientWidth)/2,behavior:reduced()?'instant':'smooth'})
+}
+function paint(at){
+ spin=at;
+ walls.forEach((wall,i)=>{
+  const d=distance(i,at),a=step*d,abs=Math.abs(d);
+  wall.hidden=abs>2.45;
+  if(wall.hidden)return;
+  wall.style.transform='translate3d('+radius*Math.sin(a)+'px,0,'+radius*(Math.cos(a)-1)+'px) rotateY('+a+'rad)';
+  wall.style.setProperty('--shade',Math.min(.53,abs*.31));
+ });
 }
 function resizeRoom(){
  if(!world.open)return;
- const width=Math.min(innerWidth*.79,Math.max(innerWidth*.56,room.clientHeight*1.28));
- radius=width*.5/Math.tan(Math.PI/N);
- room.style.setProperty('--w',width+1+'px');room.style.setProperty('--pers',radius+'px');
- $$('.wall').forEach((el,i)=>el.style.transform='rotateY('+(-i*step)+'deg) translateZ('+(-radius)+'px)');
- look(Math.round(spin),false)
+ const w=room.clientWidth,h=room.clientHeight;
+ const width=Math.round(w*clamp(.46+.21*(h/w),.54,.82));
+ radius=.5*width/Math.tan(step*.5);
+ room.style.setProperty('--w',width+'px');
+ room.style.setProperty('--pers',Math.round(Math.max(700,w*1.24))+'px');
+ paint(spin)
+}
+function stop(){cancelAnimationFrame(tween);tween=0}
+function select(i,instant=false){
+ stop();drag=null;
+ const start=spin;
+ destination=Math.round(start+distance(i,start));
+ caption();
+ if(instant||reduced()||Math.abs(destination-start)<.001){paint(destination);return}
+ const began=performance.now(),duration=clamp(315+Math.abs(destination-start)*260,340,990);
+ function move(t){
+  const f=clamp((t-began)/duration,0,1);
+  paint(start+(destination-start)*(1-(1-f)**3*(1+1.8*f)));
+  if(f<1)tween=requestAnimationFrame(move);
+  else{tween=0;paint(destination)}
+ }
+ tween=requestAnimationFrame(move)
 }
 function enter(){
- if(!gallery.children.length)projects.forEach((p,i)=>{
-   let wall=document.createElement('div');wall.className='wall';
-   let a=p.cover||p.pages[0][0];wall.innerHTML='<img alt="" draggable="false" data-src="'+(p.layout==='inkproof'?media(a):'./covers/'+a+'.webp')+'"><small>'+pad(i+1)+'  /  '+N+'</small>';gallery.append(wall);
-   let b=document.createElement('button');b.setAttribute('aria-label',p.name);b.onclick=()=>look(spin+wrap(i-spin+N/2)-N/2);$('#room-progress').append(b);
- });
- world.showModal();resizeRoom();$('#room-open').focus({preventScroll:true})
+ if(!walls.length)build();
+ world.showModal();resizeRoom();select(destination,true);
+ $('#room-open').focus({preventScroll:true})
 }
+function turn(k){select(destination+k)}
 $('.world-link').onclick=enter;
 $('.dismiss',world).onclick=()=>world.close();
+world.addEventListener('close',()=>{stop();drag=null});
 window.addEventListener('resize',resizeRoom);
-function turn(k){look(Math.round(spin)+k)}
-$('#room-next').onclick=()=>turn(1);$('#room-prev').onclick=()=>turn(-1);
-world.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}};
-room.onpointerdown=e=>{if(!e.isPrimary)return;startX=e.clientX;from=spin;room.setPointerCapture(e.pointerId)};
-room.onpointermove=e=>{if(startX!=null&&e.isPrimary)look(from+(startX-e.clientX)/(.64*room.offsetWidth),false)};
-room.onpointerup=e=>{
- if(startX==null||!e.isPrimary)return;
- const dx=e.clientX-startX;startX=null;
- if(Math.abs(dx)>20){look(Math.round(from)-Math.sign(dx)*Math.max(1,Math.round(Math.abs(from-spin))))}
- else{look(Math.round(spin));if(e.clientX<room.clientWidth*.18)turn(-1);else if(e.clientX>room.clientWidth*.82)turn(1);else $('#room-open').click()}
+$('#room-next').onclick=()=>turn(1);
+$('#room-prev').onclick=()=>turn(-1);
+world.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();turn(e.key==='ArrowRight'?1:-1);
+  if(rail.contains(e.target))tabs[wrap(destination)].focus({preventScroll:true})
+ }
 };
-room.onpointercancel=()=>{startX=null;look(Math.round(spin))};
+room.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ stop();drag={x:e.clientX,y:e.clientY,id:e.pointerId,at:spin,t:e.timeStamp};
+ room.setPointerCapture(e.pointerId)
+};
+room.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId||reduced())return;
+ const dx=drag.x-e.clientX;
+ if(Math.abs(dx)>5)paint(drag.at+clamp(dx/(room.clientWidth*.63),-1.2,1.2))
+};
+room.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const {x,y,at,t}=drag,dx=x-e.clientX,dy=y-e.clientY;
+ drag=null;
+ const threshold=clamp(room.clientWidth*.065,20,48);
+ if(Math.abs(dx)>Math.abs(dy)&&
+   (Math.abs(dx)>threshold||(Math.abs(dx)>12&&Math.abs(dx)/(e.timeStamp-t+.1)>.32))){
+   select(Math.round(at)+Math.sign(dx));return
+ }
+ if(Math.hypot(dx,dy)>9){select(destination);return}
+ // Test against the projected wall edges, including in portrait orientation.
+ const r=walls[wrap(destination)].getBoundingClientRect();
+ if(e.clientX<r.left)turn(-1);
+ else if(e.clientX>r.right)turn(1);
+ else $('#room-open').click()
+};
+room.onlostpointercapture=room.onpointercancel=()=>{if(drag)select(destination)};
 let lastWheel=-1000;
-room.onwheel=e=>{e.preventDefault();if(performance.now()-lastWheel>520){lastWheel=performance.now();turn(Math.sign(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY))}};
+room.onwheel=e=>{
+ if(e.ctrlKey)return;
+ e.preventDefault();
+ const delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+ if(Math.abs(delta)>2&&performance.now()-lastWheel>530){lastWheel=performance.now();turn(Math.sign(delta))}
+};
 $('#room-open').onclick=()=>{
- world.close();returnRoom=true;
- const p=projects[wrap(Math.round(spin))];enteredHere=true;
+ const p=collection[wrap(destination)];
+ stop();world.close();returnRoom=true;enteredHere=true;
  history.pushState({portfolioProject:true},'','#project/'+p.id);route();startExhibit()
 };
-viewer.addEventListener('close',()=>{if(returnRoom){returnRoom=false;if(!viewer.open&&!world.open)enter()}});
+viewer.addEventListener('close',()=>{
+ if(!returnRoom)return;
+ returnRoom=false;
+ if(!viewer.open&&!world.open)enter()
+});
+// Remember the last selected piece when moving between live views and flat artwork.
+window.exhibitionSelection=p=>{if(returnRoom&&collection.includes(p))destination=collection.indexOf(p)};
+
 
 // A measured cylindrical wrap over a studio plate. The printed panels keep
 // their original aspect ratio. Angles are in turns, texture positions in px.
@@ -146,7 +230,7 @@ function loadImage(src){
 async function startExhibit(){
  window.stopExhibit();
  const p=current,kind=p.layout,[label,action,initial]=modes[kind];
- if(returnRoom)spin=projects.indexOf(p);
+ 
  const sequence=kind==='screen'||kind==='ads';
  let v=sequence?position/(p.pages.length-1):initial;
  let live=true,anim=0,redraw=0,drag,draw=()=>{},tilt=0;
