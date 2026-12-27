@@ -80,13 +80,6 @@ business.onpointermove=e=>{
 };
 business.onpointerleave=()=>business.removeAttribute('style');
 
-$$('.proof-content').forEach(host=>{
- const layer=document.createElement('div');layer.className='collage';
- const src=$('.hero-portrait').cloneNode();
- src.alt='';src.removeAttribute('fetchpriority');
- layer.append(src);host.append(layer);
-});
-$('#split').oninput=e=>$('.proof').style.setProperty('--split',e.target.value+'%');
 $$('.switch button').forEach(b=>b.onclick=()=>{
  const print=b.dataset.side==='print';
  $('.swapper').dataset.side=b.dataset.side;
@@ -161,7 +154,7 @@ function showIndex(selected){
    link.style.setProperty('--delay',Math.min(i*35,200)+'ms');
    link.innerHTML='<div class="frame"><div class="print"><img alt="" draggable="false"></div></div><div class="project-info"><div><h3></h3><p></p></div><span class="pager"></span><span class="jump">'+icon('ne')+'</span></div>';
    const cover=$('img',link);
-   if(i>1)cover.loading='lazy';
+   cover.loading='lazy';
    const key=p.cover||p.pages[0][0];cover.onerror=()=>{cover.onerror=null;cover.src=media(key)};cover.src=p.layout==='inkproof'?media(key):'./covers/'+key+'.webp';cover.decoding='async';cover.alt=p.pages[0][1];
    $('h3',link).textContent=p.name;
    $('p',link).textContent=p.kind;
@@ -295,7 +288,8 @@ document.addEventListener('click',e=>{
  e.preventDefault();
  if(!viewer.open){opener=link;enteredHere=true;history.pushState({portfolioProject:true},'',link.hash)}
  else history.replaceState(history.state,'',link.hash);
- route();
+ const keepLive=viewer.open&&viewer.classList.contains("showing");
+ route();if(keepLive)window.openLiveView?.();
 });
 window.addEventListener('popstate',route);
 window.addEventListener('hashchange',()=>{if(!viewer.open&&location.hash.startsWith('#project/'))route();});

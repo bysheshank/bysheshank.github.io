@@ -18,9 +18,9 @@
   <link rel="preload" as="font" type="font/woff" crossorigin href="./fonts/display.woff">
   <link rel="preload" as="font" type="font/woff" crossorigin href="./fonts/text.woff">
   <link rel="preload" as="image" href="./art/sheshank-gourshetty.webp">
-  <link rel="stylesheet" href="./main.css?v=header5">
-  <script defer src="./projects.js?v=4"></script>
-  <script defer src="./main.js?v=header5"></script>
+  <link rel="stylesheet" href="./main.css?v=print6">
+  <script defer src="./projects.js?v=print6"></script>
+  <script defer src="./main.js?v=print6"></script>
   <meta name="author" content="Sheshank Gourshetty">
   <meta name="twitter:card" content="summary">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
@@ -70,9 +70,9 @@
     }
   ]
 }</script>
-  <link rel="stylesheet" href="./studio.css?v=header5">
-  <script defer src="./studio.js"></script>
-  <script defer src="./exhibits.js?v=header5"></script>
+  <link rel="stylesheet" href="./studio.css?v=print6">
+  <script defer src="./studio.js?v=print6"></script>
+  <script defer src="./exhibits.js?v=print6"></script>
 </head>
 <body id="top">
   <a href="#work" class="skip">Skip to selected work</a>
@@ -111,7 +111,7 @@
     <section class="hero wrap" aria-label="Introduction">
       <div class="hero-copy">
         <p class="eyebrow hero-label"><span></span>Senior Graphic Designer</p>
-        <h1><span class="rise">Sheshank</span> <br><span class="rise">Gourshetty</span><span class="period">.</span></h1>
+        <h1><span class="rise">Sheshank</span> <br><span class="rise">Gourshetty<span class="period">.</span></span></h1>
         <p class="specialties">Branding <i></i> Print <i></i> Social Media <i></i> Web Design</p>
         <p class="place"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg>Bengaluru, India</p>
         <div class="numbers">
@@ -123,23 +123,13 @@
           <a class="button orange" href="#work"><svg class="ico" aria-hidden="true"><use href="#grid"/></svg>View my work</a>
           <a class="resume-link" href="./Sheshank-Gourshetty-Resume.pdf" download aria-label="Download résumé, PDF"><svg class="ico" aria-hidden="true"><use href="#save"/></svg><span>Download résumé</span></a>
         </div>
-        <button class="world-link" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 1 10 5.5v11L12 23 2 17.5v-11zM2 6.5 12 12l10-5.5M12 12v11"/></svg>Enter my creative world <svg class="ico" aria-hidden="true"><use href="#ne"/></svg></button>
+        <button class="world-link" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 1 10 5.5v11L12 23 2 17.5v-11zM2 6.5 12 12l10-5.5M12 12v11"/></svg>Explore the 3D gallery <svg class="ico" aria-hidden="true"><use href="#ne"/></svg></button>
       </div>
       <div class="studio">
         <div class="collage">
           <img class="hero-portrait" width="1122" height="1402" src="./art/sheshank-gourshetty.webp" alt="Front-facing ink portrait of Sheshank Gourshetty with orange pixels across his black shirt" fetchpriority="high">
-          <div class="relief" aria-hidden="true"><canvas id="sculpt" width="720" height="900"></canvas><canvas id="inkdust" width="720" height="900"></canvas></div>
-          <div class="orbit" aria-hidden="true"><div class="orbit-mark"><svg class="sh" viewBox="-7 -7 418 250" aria-hidden="true"><use href="#mono"/></svg></div></div>
-          <button type="button" class="lens-target" aria-label="Creative X-Ray. Move or drag to explore the portrait. Tap for the next style."></button>
-          <a class="prop model" aria-label="Explore Aquamine packaging" href="#project/aquamine"><canvas width="200" height="520" id="mini-bottle"></canvas></a>
-          <a class="prop journal" aria-label="Explore the GK Jewellers brand book" href="#project/gk-jewellers"><span><img src="./thumbs/gk-01.webp" alt=""></span></a>
-          <a class="prop fan" aria-label="Explore the science admissions poster" href="#project/northcove"><span><i></i><i></i><i></i><i></i></span></a>
-          <a class="prop pencil" aria-label="Explore the ink portrait" href="#project/ink-portrait"><span></span></a>
-          <svg class="art-layer scribble" viewBox="0 0 556 552" aria-hidden="true">
-            <path d="M57 435c-24 25-6 40 26 29 36-12 98-52 94-69-3-12-34 0-65 24-35 27-48 55-40 64 13 16 80-15 118-42" fill="none" stroke="var(--accent)" stroke-width="4.3" stroke-linecap="round"/>
-          </svg>
+          <canvas id="inkdust" width="720" height="900" aria-hidden="true"></canvas>
         </div>
-        <div class="lens-ui"><button id="lens-cycle" title="Change portrait style"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m15 15 7 7M6 10h8m-4-4v8"/></svg><span>Creative X-Ray</span></button><div id="plates" role="group" aria-label="Portrait lenses"></div><button hidden id="tilt">Tilt</button></div>
       </div>
     </section>
     <section class="work wrap section" id="work" aria-labelledby="work-title">
@@ -153,27 +143,18 @@
       <div id="filters" aria-label="Filter work by discipline" role="group"></div>
       <h3 id="category" class="sr-only" aria-live="polite">All projects</h3>
       <div id="projects"></div>
-      <div class="project-note"><span>Company and contact details replaced for privacy.</span><button id="reset" hidden>View all projects <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+      <div class="project-note"><span>Selected client details have been changed for privacy.</span><button id="reset" hidden>View all projects <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></div>
     </section>
     <section id="ai-studio" aria-labelledby="ai-title">
       <div class="wrap ai-inner">
         <div class="ai-text">
-          <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#mono"/></svg>Human imagination. AI-powered execution.</p>
+          <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#mono"/></svg>AI-assisted illustration</p>
           <h2 id="ai-title">AI Creative<br>Studio<span class="period">.</span></h2>
           <h3>Self-portrait in ink</h3>
-          <p>I used my own photo and ChatGPT to turn curls, shadows and a patterned shirt into an ink portrait. Drag to see how it works in two inks.</p>
+          <p>I used ChatGPT to reinterpret my photograph in black ink. Orange halftone dots pick up the pattern of my shirt.</p>
           <a class="button orange" href="#project/ink-portrait">Open artwork <svg class="ico" aria-hidden="true"><use href="#ne"/></svg></a>
         </div>
-        <div class="proof-wrap">
-          <div class="proof" style="--split:40%">
-            <div class="proof-content"></div>
-            <div class="duotone proof-content" aria-hidden="true"></div>
-            <span class="eyebrow tag-a">02 / Duotone</span><span class="eyebrow tag-b">01 / Ink</span>
-            <div class="handle" aria-hidden="true"><span>↔</span></div>
-            <input type="range" min="0" max="100" value="40" aria-label="Compare duotone and ink portrait" id="split">
-          </div>
-          <div class="proof-foot"><span>Drag to compare</span><div aria-hidden="true"><i></i><i></i><i></i></div></div>
-        </div>
+        <figure class="ink-print"><img src="./art/sheshank-gourshetty.webp" alt="Ink portrait printed on warm white paper" width="1122" height="1402" loading="lazy"></figure>
       </div>
     </section>
     <section class="wrap about" id="about" aria-labelledby="about-title">
@@ -235,7 +216,7 @@
     <div class="fact-tabs"><button data-fact="0">Clients</button><button data-fact="1">Reach</button><button data-fact="2">Career</button></div>
   </dialog>
   <dialog id="world" aria-label="My creative world">
-    <div class="room-head"><span><svg class="sh" viewBox="-7 -7 418 250" aria-hidden="true"><use href="#mono"/></svg> <b>Creative world</b></span><button class="dismiss" aria-label="Exit studio"><svg class="ico"><use href="#close"/></svg></button></div>
+    <div class="room-head"><span><svg class="sh" viewBox="-7 -7 418 250" aria-hidden="true"><use href="#mono"/></svg> <b>Project gallery</b></span><button class="dismiss" aria-label="Exit studio"><svg class="ico"><use href="#close"/></svg></button></div>
     <div id="room"><div class="floor"></div><div class="gallery"></div></div>
     <div class="console"><div id="room-progress"></div>
       <div class="room-caption" aria-live="polite"><small></small><h2></h2></div>
