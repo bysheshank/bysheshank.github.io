@@ -90,6 +90,15 @@ $$('.switch button').forEach(b=>b.onclick=()=>{
 
 // A single project catalogue drives the index, filtered lists and viewer.
 const filters=$('#filters'),index=$('#projects'),category=$('#category');
+// Keep the layout in place while loading only the approaching rows.
+const coverObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const {isIntersecting,target} of entries){
+  if(!isIntersecting||!target.isConnected)continue;
+  coverObserver.unobserve(target);
+  const image=$('img',target);
+  image.src=image.dataset.cover;
+ }
+},{rootMargin:'340px 0px'}):null;
 let filter='all',visibleProjects=projects;
 for(const [key,[label,long]] of Object.entries({all:['All work','All work'],...disciplines})){
  const b=document.createElement('button');b.dataset.filter=key;b.title=long;b.setAttribute('aria-label',long);
@@ -97,6 +106,7 @@ for(const [key,[label,long]] of Object.entries({all:['All work','All work'],...d
  b.append(label);b.onclick=()=>showIndex(key);filters.append(b);
 }
 function showIndex(selected){
+ coverObserver?.disconnect();
  filter=selected;
  visibleProjects=filter==='all'?projects:projects.filter(p=>p.type===filter||p.also?.includes(filter));
  $$('#filters button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.filter===filter));
@@ -112,13 +122,18 @@ function showIndex(selected){
    link.innerHTML='<div class="frame"><div class="print"><img alt="" draggable="false"></div></div><div class="project-info"><div><h3></h3><p></p></div><span class="pager"></span><span class="jump">'+icon('ne')+'</span></div>';
    const cover=$('img',link);
    cover.loading='lazy';
-   const key=p.cover||p.pages[0][0];cover.onerror=()=>{cover.onerror=null;cover.src=media(key)};cover.src=p.layout==='inkproof'?media(key):'./covers/'+key+'.webp';cover.decoding='async';cover.alt=p.pages[0][1];
+   const key=p.cover||p.pages[0][0];
+   cover.decoding="async";cover.alt=p.pages[0][1];
+   cover.onerror=()=>{cover.onerror=null;cover.src=media(key)};
+   cover.dataset.cover=p.layout==='inkproof'?$('.hero-portrait').currentSrc||media(key):'./covers/'+key+'.webp';
+   if(!coverObserver)cover.src=cover.dataset.cover;
    $('h3',link).textContent=p.name;
    $('p',link).textContent=p.kind;
    $('.pager',link).textContent=p.pages.length>1?p.pages.length+(p.type==='web'?' screens':' pages'):'';
    list.append(link);
  });
  index.replaceChildren(list);
+ if(coverObserver)for(const card of index.children)coverObserver.observe(card);
 }
 $('#reset').onclick=()=>{showIndex('all');$('#work').scrollIntoView()};
 $$('[data-view]').forEach(b=>b.onclick=()=>{
@@ -169,17 +184,22 @@ function setArt(at){
  timeout=setTimeout(()=>{loadNote.textContent='Loading page…';loadNote.hidden=false},320);
  art.onload=()=>{
    clearTimeout(timeout);loadNote.hidden=true;art.style.visibility='';
+   // Give the visible page the connection first.
+   const nextPage=current.pages[position+1],network=navigator.connection;
+   if(nextPage&&viewer.open&&!network?.saveData&&!/2g/.test(network?.effectiveType)){
+     const neighbor=new Image();neighbor.fetchPriority='low';neighbor.src=media(nextPage[0]);
+   }
    if(!reduced())art.animate([{opacity:.35,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:230,easing:'ease-out'});
    redraw(false);
  };
  art.onerror=()=>{clearTimeout(timeout);loadNote.hidden=false;loadNote.textContent='Page unavailable. Please reload.'};
- art.alt=current.name+' — '+label;art.src=media(image);
+ art.alt=current.name+' — '+label;art.fetchPriority='high';art.src=media(image);
  if(multi){
   Array.from(strip.children).forEach((t,i)=>t.setAttribute('aria-current',String(i===position)));
   const b=strip.children[position];
   strip.scrollTo({left:b.offsetLeft-strip.offsetLeft+b.offsetWidth/2-strip.clientWidth/2,behavior:reduced()?'instant':'smooth'});
  }
- if(current.pages[position+1]){const neighbor=new Image();neighbor.src=media(current.pages[position+1][0]);}
+ 
 }
 function showProject(project,at){
  const first=!viewer.open;
@@ -205,7 +225,7 @@ function showProject(project,at){
      const tab=document.createElement('button');
      tab.title=pad(i+1)+' · '+label;
      tab.setAttribute('aria-label','Page '+(i+1)+', '+label);
-     const thumb=new Image();thumb.alt='';thumb.onerror=()=>{thumb.onerror=null;thumb.src=media(image)};thumb.src=media(image,true);
+     const thumb=new Image();thumb.alt='';thumb.decoding='async';thumb.fetchPriority='low';thumb.loading='lazy';thumb.onerror=()=>{thumb.onerror=null;thumb.src=media(image)};thumb.src=media(image,true);
      tab.append(thumb);tab.onclick=()=>changePage(i);
      strip.append(tab);
    });
@@ -344,3 +364,12 @@ if(matchMedia('(any-hover:hover) and (pointer:fine)').matches){
   const frame=e.target.closest('.frame');if(frame&&!frame.contains(e.relatedTarget)){frame.style.removeProperty('--px');frame.style.removeProperty('--py');}
  });
 }
+
+const paper=$('.ink-print'),hero=$('.hero');
+if('IntersectionObserver' in window){
+ const paperObserver=new IntersectionObserver(entries=>{
+  if(entries.some(e=>e.isIntersecting)){paper.classList.add('paper-ready');paperObserver.disconnect()}
+ },{rootMargin:'480px 0px'});
+ paperObserver.observe(paper);
+ new IntersectionObserver(([entry])=>hero.classList.toggle('at-rest',!entry.isIntersecting)).observe(hero);
+}else paper.classList.add('paper-ready');

@@ -17,10 +17,10 @@
   <link rel="icon" type="image/svg+xml" href="./mark.svg?v=2">
   <link rel="preload" as="font" type="font/woff" crossorigin href="./fonts/display.woff">
   <link rel="preload" as="font" type="font/woff" crossorigin href="./fonts/text.woff">
-  <link rel="preload" as="image" href="./art/sheshank-smile.webp">
+  <link rel="preload" as="image" fetchpriority="high" imagesrcset="./art/portrait-504.webp 504w, ./art/portrait-756.webp 756w, ./art/sheshank-smile.webp 1122w" imagesizes="(max-width: 760px) min(56vw, 28svh, 265px), min(33vw, 514px)">
   <link rel="stylesheet" href="./main.css?v=showroom1">
   <script defer src="./projects.js?v=showroom1"></script>
-  <script defer src="./main.js?v=showroom1"></script>
+  <script defer src="./main.js?v=flow1"></script>
   <meta name="author" content="Sheshank Gourshetty">
   <meta name="twitter:card" content="summary">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
@@ -70,9 +70,9 @@
     }
   ]
 }</script>
-  <link rel="stylesheet" href="./studio.css?v=showroom2">
-  <script defer src="./studio.js?v=print6"></script>
-  <script defer src="./exhibits.js?v=showroom2"></script>
+  <link rel="stylesheet" href="./studio.css?v=flow1">
+  <script defer src="./studio.js?v=flow1"></script>
+  <script defer src="./exhibits.js?v=flow1"></script>
 </head>
 <body id="top">
   <a href="#work" class="skip">Skip to selected work</a>
@@ -110,6 +110,7 @@
       <div class="hero-copy">
         <p class="eyebrow hero-label"><span></span>Senior Graphic Designer</p>
         <h1><span class="rise">Sheshank</span> <br><span class="rise">Gourshetty<span class="period">.</span></span></h1>
+        <p class="intro-text">I'm Sheshank, a Senior Graphic Designer based in Bengaluru, with experience in branding, print, digital media and web design. I create visually engaging designs that combine creativity, clarity and purpose.</p>
         <p class="specialties">Branding <i></i> Print <i></i> Social Media <i></i> Web Design</p>
         <p class="place"><svg class="ico" aria-hidden="true"><use href="#pin"/></svg>Bengaluru, India</p>
         <div class="numbers">
@@ -125,7 +126,7 @@
       </div>
       <div class="studio">
         <div class="collage">
-          <img class="hero-portrait" width="1122" height="1402" src="./art/sheshank-smile.webp" alt="Ink portrait of Sheshank Gourshetty with a slight smile and orange pixels across his black shirt" fetchpriority="high">
+          <img class="hero-portrait" srcset="./art/portrait-504.webp 504w, ./art/portrait-756.webp 756w, ./art/sheshank-smile.webp 1122w" sizes="(max-width: 760px) min(56vw, 28svh, 265px), min(33vw, 514px)" width="1122" height="1402" src="./art/sheshank-smile.webp" alt="Ink portrait of Sheshank Gourshetty with a slight smile and orange pixels across his black shirt" fetchpriority="high">
           <canvas id="inkdust" width="720" height="900" aria-hidden="true"></canvas>
           <div class="orbit" aria-hidden="true"><div class="orbit-mark"><svg class="sh" viewBox="-7 -7 418 250" aria-hidden="true"><use href="#mono"/></svg></div></div>
           <a class="prop model" aria-label="Explore Aquamine packaging" href="#project/aquamine"><img src="./mockups/aquamine-mini.webp" width="134" height="455" alt=""></a>
@@ -160,14 +161,14 @@
           <p>I used ChatGPT to reinterpret my photograph in black ink. Orange halftone dots pick up the pattern of my shirt.</p>
           <a class="button orange" href="#project/ink-portrait">Open artwork <svg class="ico" aria-hidden="true"><use href="#ne"/></svg></a>
         </div>
-        <figure class="ink-print"><img src="./art/sheshank-smile.webp" alt="Ink portrait printed on warm white paper" width="1122" height="1402" loading="lazy"></figure>
+        <figure class="ink-print"><img srcset="./art/portrait-504.webp 504w, ./art/portrait-756.webp 756w, ./art/sheshank-smile.webp 1122w" sizes="(max-width: 760px) min(60vw, 302px), 346px" decoding="async" src="./art/sheshank-smile.webp" alt="Ink portrait printed on warm white paper" width="1122" height="1402" loading="lazy"></figure>
       </div>
     </section>
     <section class="wrap about" id="about" aria-labelledby="about-title">
       <div class="press">
         <div class="swapper" data-side="print">
           <div class="press-cross" aria-hidden="true"></div>
-          <a class="sheet" href="#project/moving-online" aria-label="Open the NEET print poster"><img loading="lazy" src="./art/transition.webp" alt="NEET poster with a classroom and a laptop"></a>
+          <a class="sheet" href="#project/moving-online" aria-label="Open the NEET print poster"><img loading="lazy" src="./covers/transition.webp" srcset="./covers/transition.webp 559w, ./art/transition.webp 1086w" sizes="(max-width: 760px) 47vw, min(21vw, 320px)" alt="NEET poster with a classroom and a laptop"></a>
           <a class="laptop" href="#project/paper-generator/11" aria-label="Open chapter selection screen" hidden><img loading="lazy" src="./art/screen-11.webp" alt="Chapter selection screen"></a>
           <div class="press-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <span class="sheet-code">A4 &nbsp; / &nbsp; CMYK</span>
@@ -222,7 +223,7 @@
         <div class="hello"><p class="eyebrow">Open to full-time roles &amp; freelance projects</p>
           <h2>Let’s talk<span>.</span></h2>
           <div class="email-line"><a href="mailto:sheshankop@gmail.com">sheshankop@gmail.com</a><button class="feature" id="copy" title="Copy email" aria-label="Copy email"><svg class="ico" aria-hidden="true"><use href="#copy-icon"/></svg></button></div>
-          <div class="reach"><a class="button ink" href="https://wa.me/916364068119" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#chat"/></svg>WhatsApp me</a><a href="tel:+916364068119"><svg class="ico" aria-hidden="true"><use href="#call"/></svg>+91 63640 68119</a></div>
+          <div class="reach"><a class="button ink" href="https://wa.me/916364068119?text=Hello%20Sheshank%2C%20I%20came%20across%20your%20portfolio%20and%20would%20like%20to%20connect%20regarding%20a%20design%20opportunity.%20Please%20let%20me%20know%20when%20you%20are%20available." target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#chat"/></svg>WhatsApp me</a><a href="tel:+916364068119"><svg class="ico" aria-hidden="true"><use href="#call"/></svg>+91 63640 68119</a></div>
         </div>
         <div class="perspective">
           <a class="business" href="./Sheshank-Gourshetty.vcf" download>

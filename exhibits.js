@@ -6,7 +6,7 @@ const collection=projects.filter(p=>p.gallery!==false),N=collection.length;
 const wrap=n=>((n%N)+N)%N;
 const distance=(to,from)=>wrap(to-from+N/2)-N/2;
 let spin=0,destination=0,returnRoom=false,drag=null,tween=0,radius=0;
-const walls=[],tabs=[],step=2*Math.PI/Math.max(10,N);
+const walls=[],tabs=[],prints=[],step=2*Math.PI/Math.max(10,N);
 window.activeExhibition=()=>returnRoom?collection:null;
 
 function build(){
@@ -18,13 +18,23 @@ function build(){
   print.alt='';print.draggable=false;print.decoding='async';
   print.onload=()=>wall.style.setProperty('--aspect',print.naturalWidth/print.naturalHeight);
   print.onerror=()=>{print.onerror=null;print.src=media(key)};
-  print.src='./covers/'+key+'.webp';
+  prints.push({print,key,loaded:false});
   $('.gallery-frame',wall).append(print);
   walls.push(wall);gallery.append(wall);
   tab.setAttribute('aria-label',p.name);tab.title=p.name;
-  const thumb=new Image();thumb.alt='';thumb.draggable=false;thumb.src=media(key,true);
+  const thumb=new Image();thumb.alt='';thumb.draggable=false;thumb.decoding='async';thumb.fetchPriority='low';thumb.src=media(key,true);
   tab.append(thumb);tab.onclick=()=>select(i);tabs.push(tab);rail.append(tab)
  })
+}
+function loadWall(index,focus=false){
+ const item=prints[wrap(index)];
+ if(item.loaded)return;
+ item.loaded=true;
+ item.print.fetchPriority=focus?'high':'auto';
+ item.print.src='./covers/'+item.key+'.webp'
+}
+function prepareWalls(index){
+ loadWall(index,true);loadWall(index-1);loadWall(index+1)
 }
 function caption(){
  const i=wrap(destination),p=collection[i];
@@ -41,6 +51,7 @@ function paint(at){
   const d=distance(i,at),a=step*d,abs=Math.abs(d);
   wall.hidden=abs>2.45;
   if(wall.hidden)return;
+  if(abs<1.6)loadWall(i);
   // Composite walls independently so the browser never cuts intersecting edges.
   wall.style.zIndex=String(1000-Math.round(abs*100));
   wall.style.transform='perspective(var(--pers)) translate3d('+radius*Math.sin(a)+'px,0,'+radius*(Math.cos(a)-1)+'px) rotateY('+a+'rad)';
@@ -61,6 +72,7 @@ function select(i,instant=false){
  stop();drag=null;
  const start=spin;
  destination=Math.round(start+distance(i,start));
+ prepareWalls(destination);
  caption();
  if(instant||reduced()||Math.abs(destination-start)<.001){paint(destination);return}
  const began=performance.now(),duration=clamp(315+Math.abs(destination-start)*260,340,990);
@@ -74,6 +86,7 @@ function select(i,instant=false){
 }
 function enter(){
  if(!walls.length)build();
+ spin=destination;prepareWalls(destination);
  world.showModal();resizeRoom();select(destination,true);
  $('#room-open').focus({preventScroll:true})
 }

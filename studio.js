@@ -34,24 +34,29 @@ facts.onclick=e=>{if(e.target===facts&&!facts.matches(':hover'))facts.close()};
 // Reveal the original portrait once. No filter, motion sensor or pointer listener.
 const face=$('.studio .hero-portrait'),dust=$('#inkdust');
 function revealInk(){
+ // Bound particle work by the displayed size, especially on phones.
+ const width=Math.min(dust.width,Math.max(300,Math.round(face.clientWidth*1.65)));
+ dust.width=width;dust.height=Math.round(width*1.25);
  const ctx=dust.getContext('2d'),w=dust.width,h=dust.height;
  ctx.drawImage(face,0,0,w,h);
  const data=ctx.getImageData(0,0,w,h).data;
  ctx.clearRect(0,0,w,h);
- const dots=[];
- for(let j=0;j<h;j+=6)for(let i=0;i<w;i+=6){
+ const dots=[],step=w<540?5:6;
+ for(let j=0;j<h;j+=step)for(let i=0;i<w;i+=step){
    const pos=4*(j*w+i);
    if(data[pos+1]<190&&Math.random()>.42)
     dots.push([i,j,Math.random()*220-110,Math.random()*300-100,data[pos]-data[pos+1]>50,Math.random()*3+1]);
  }
  const start=performance.now();
  function frame(t){
+   if(viewer.open||document.hidden||$('.hero').classList.contains('at-rest'))return finish();
    const f=reduced()?1:clamp((t-start)/1180,0,1);
    ctx.clearRect(0,0,w,h);ctx.globalAlpha=Math.min(1,2.3*(1-f));
    face.style.opacity=clamp((f-.13)*1.8,0,1);
+   const drift=(1-f)**3;
    for(const [x,y,dx,dy,orange,size] of dots){
      ctx.fillStyle=orange?'#f45122':'#201912';
-     ctx.fillRect(x+dx*(1-f)**3,y+dy*(1-f)**3,size,size);
+     ctx.fillRect(x+dx*drift,y+dy*drift,size,size);
    }
    if(f<1)requestAnimationFrame(frame);else finish();
  }

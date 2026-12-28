@@ -179,7 +179,7 @@ body:has(dialog[open]) .cube{animation-play-state:paused}
 .studio .collage{width:96%;transform:none}
 .ink-print{justify-self:center;width:min(80%,392px);position:relative;background:#f5f2e9;padding:4%;rotate:3deg;box-shadow:0 18px 45px #0005,1px 2px 1px #a9a79e}
 .ink-print img{width:100%;height:auto;mix-blend-mode:multiply}
-.ink-print:after,.sheet-stack:after{content:'';position:absolute;inset:0;background:url(./mockups/textures.webp) 1% 99%/206% 206%;mix-blend-mode:multiply;opacity:.23;pointer-events:none}
+.ink-print.paper-ready:after,.sheet-stack:after{content:'';position:absolute;inset:0;background:url(./mockups/textures.webp) 1% 99%/206% 206%;mix-blend-mode:multiply;opacity:.23;pointer-events:none}
 #projects:not(.list) .frame{border-radius:7px}
 #projects:not(.list) .frame:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #1717150b}
 #projects .frame .print{rotate:0deg}
@@ -347,3 +347,11 @@ body:has(dialog[open]) .collage>*{animation-play-state:paused}
  filter:drop-shadow(0 0 .105em #ff5b2059) drop-shadow(0 .04em .27em #ff712b70);
 }
 @media(forced-colors:active),print{.numbers button strong{filter:none!important}}
+
+
+.intro-text{max-width:min(57ch,94%);margin:0 0 .88em;color:var(--sub);font-size:clamp(.94rem,1.22vw,1.125rem);line-height:1.5;letter-spacing:-.01em;font-weight:400;text-wrap:pretty}
+@media(max-width:760px){
+ .intro-text{order:3;max-width:51ch;margin:0 auto .85em;font-size:clamp(.875rem,3.7vw,1rem);line-height:1.44}
+}
+.hero.at-rest :is(.prop,.orbit,.cube){animation-play-state:paused}
+.frame img:not([src]){visibility:hidden}
