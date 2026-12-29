@@ -98,7 +98,7 @@ const coverObserver='IntersectionObserver' in window?new IntersectionObserver(en
   const image=$('img',target);
   image.src=image.dataset.cover;
  }
-},{rootMargin:'340px 0px'}):null;
+},{rootMargin:matchMedia('(max-width:760px)').matches?'160px 0px':'340px 0px'}):null;
 let filter='all',visibleProjects=projects;
 for(const [key,[label,long]] of Object.entries({all:['All work','All work'],...disciplines})){
  const b=document.createElement('button');b.dataset.filter=key;b.title=long;b.setAttribute('aria-label',long);
@@ -121,7 +121,7 @@ function showIndex(selected){
    link.style.setProperty('--delay',Math.min(i*35,200)+'ms');
    link.innerHTML='<div class="frame"><div class="print"><img alt="" draggable="false"></div></div><div class="project-info"><div><h3></h3><p></p></div><span class="pager"></span><span class="jump">'+icon('ne')+'</span></div>';
    const cover=$('img',link);
-   cover.loading='lazy';
+   cover.loading='lazy';cover.fetchPriority='low';
    const key=p.cover||p.pages[0][0];
    cover.decoding="async";cover.alt=p.pages[0][1];
    cover.onerror=()=>{cover.onerror=null;cover.src=media(key)};

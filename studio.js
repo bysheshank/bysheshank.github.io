@@ -1,7 +1,7 @@
 'use strict';
 (function(){
 const mark=$('.wordmark'),vid=$('video',mark);
-if(!reduced()){
+if(!reduced() && !navigator.connection?.saveData){
   vid.src=vid.dataset.src;
   vid.onplaying=()=>mark.classList.add('playing');
   vid.onended=vid.onerror=()=>mark.classList.remove('playing');
@@ -52,11 +52,11 @@ function revealInk(){
    if(viewer.open||document.hidden||$('.hero').classList.contains('at-rest'))return finish();
    const f=reduced()?1:clamp((t-start)/1180,0,1);
    ctx.clearRect(0,0,w,h);ctx.globalAlpha=Math.min(1,2.3*(1-f));
-   face.style.opacity=clamp((f-.13)*1.8,0,1);
-   const drift=(1-f)**3;
+   face.style.opacity=clamp(.28+f*1.6,0,1);
+   const drift=(1-f)**3, sweep=Math.sin(f*Math.PI)*drift*0.35;
    for(const [x,y,dx,dy,orange,size] of dots){
      ctx.fillStyle=orange?'#f45122':'#201912';
-     ctx.fillRect(x+dx*drift,y+dy*drift,size,size);
+     ctx.fillRect(x+dx*drift-dy*sweep,y+dy*drift+dx*sweep,size,size);
    }
    if(f<1)requestAnimationFrame(frame);else finish();
  }
@@ -65,7 +65,7 @@ function revealInk(){
 function finish(){face.style.removeProperty('opacity');dust.remove()}
 if(reduced()||viewer.open)finish();
 else{
- face.style.opacity='0';
- face.decode().then(()=>performance.now()<3900?revealInk():finish()).catch(finish);
+ // Keep the portrait visible even during slow decoding.
+ face.decode().then(()=>performance.now()<1700 && !navigator.connection?.saveData?revealInk():finish()).catch(finish);
 }
 })();
