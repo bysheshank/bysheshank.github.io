@@ -74,7 +74,7 @@ body:has(dialog[open]) .cube{animation-play-state:paused}
 #coverage{width:100%;accent-color:var(--accent)}
 @media(max-width:760px){
  .head{height:64px}.head .wordmark{width:clamp(125px,39vw,184px)}.hamburger{margin:0 -8px 0 3px}
- .hero{padding-block:12px 24px}.world-link{order:8;margin:16px 0 0;font-size:.89rem;min-height:46px}
+ .hero{padding-block:12px 24px}
  .studio{width:min(74%,33svh,340px);margin:10px 0 14px}
  .numbers button{text-align:center;justify-items:center}.numbers strong{justify-content:center}
  .hero-actions{margin-top:21px}
@@ -349,9 +349,32 @@ body:has(dialog[open]) .collage>*{animation-play-state:paused}
 @media(forced-colors:active),print{.numbers button strong{filter:none!important}}
 
 
-.intro-text{max-width:min(57ch,94%);margin:0 0 .88em;color:var(--sub);font-size:clamp(.94rem,1.22vw,1.125rem);line-height:1.5;letter-spacing:-.01em;font-weight:400;text-wrap:pretty}
+.intro-text{max-width:min(37ch,95%);margin:0 0 .8em;color:var(--sub);font-size:clamp(1.05rem,1.6vw,1.45rem);line-height:1.39;letter-spacing:-.02em;font-weight:400;text-wrap:balance}
 @media(max-width:760px){
- .intro-text{order:3;max-width:51ch;margin:0 auto .85em;font-size:clamp(.875rem,3.7vw,1rem);line-height:1.44}
+ .intro-text{order:3;max-width:min(34ch,95%);margin:0 auto .8em;font-size:clamp(.97rem,4.15vw,1.18rem);line-height:1.42}
 }
 .hero.at-rest :is(.prop,.orbit,.cube){animation-play-state:paused}
 .frame img:not([src]){visibility:hidden}
+
+/* Keep the navigation and project showcase in the approved reading order. */
+.mobile-home{display:none}
+@media(min-width:761px){
+ .head nav{gap:clamp(12px,1.95vw,30px);white-space:nowrap}
+ .head .talk{margin-left:clamp(14px,2vw,30px)}
+ .head nav a{font-size:clamp(.81rem,1.18vw,1rem)}
+}
+@media(max-width:760px){
+ .menu-open nav{max-height:calc(100dvh - 64px);overflow:auto}
+ .mobile-home{display:block}
+ nav a{padding-block:11px}
+}
+.work #ai-studio{margin-top:clamp(34px,5vw,68px);border-radius:12px;overflow:hidden}
+.work .ai-inner{width:100%;padding:clamp(28px,4.4vw,66px);gap:6%;grid-template-columns:1.3fr 1fr}
+.work #ai-title{font-family:Display,Arial,sans-serif;font-size:clamp(2.6rem,4.8vw,4.8rem);line-height:1;letter-spacing:-.067em;margin:.24em 0 .4em}
+.work .ai-text h4{font-size:clamp(1.1rem,1.5vw,1.5rem);letter-spacing:-.025em;margin:0}
+.work .ink-print{width:min(84%,265px)}
+@media(max-width:760px){
+ .work .ai-inner{grid-template-columns:1fr;gap:28px;padding:clamp(20px,5vw,32px)}
+ .work #ai-title{font-size:clamp(2.4rem,9vw,3.65rem)}
+ .work .ink-print{width:min(65%,220px)}
+}

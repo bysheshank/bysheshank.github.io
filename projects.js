@@ -2,7 +2,7 @@
 // Add projects here. A page is a file stem in art/ and thumbs/ plus a caption.
 // Reordering this list changes the work index and the viewer sequence.
 const disciplines = {
-  ai:['AI Studio','AI Creative Studio'],
+  ai:['AI Designs','AI Designs'],
   branding:['Branding','Branding & Visual Identity'],
   print:['Print','Print & Publishing'],
   social:['Social media','Social Media Campaigns'],
