@@ -1,0 +1,13 @@
+@font-face{font-family:Display;src:url('./fonts/display.woff') format('woff');font-display:swap}
+@font-face{font-family:Text;src:url('./fonts/text.woff') format('woff');font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f3;color:#171714;font:18px/1.65 Text,system-ui,sans-serif}
+main{max-width:760px;padding:clamp(24px,6vw,64px);margin:auto}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid #ee4f24;outline-offset:4px}
+.brand{font:32px Display,system-ui,sans-serif;text-decoration:none;letter-spacing:-.07em}
+.brand span{color:#e94d23}
+h1{font:clamp(48px,9vw,88px)/1 Display,system-ui,sans-serif;letter-spacing:-.06em;margin:56px 0 24px}
+h2{font:27px/1.2 Display,system-ui,sans-serif;margin:32px 0 8px}
+p{margin:8px 0 16px}
+.back{display:inline-block;margin-top:22px;border-bottom:2px solid #e94d23;text-decoration:none;padding:6px 0;font-weight:bold}
