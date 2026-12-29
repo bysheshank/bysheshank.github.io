@@ -11,7 +11,7 @@
   function apply(value) {
     enabled = value === 'allow';
     panel.hidden = false;
-    if (value) status.textContent = 'Google Analytics for visits and project views is ' + (enabled ? 'on.' : 'off.');
+    if (value) status.textContent = 'Google Analytics for visits, project views and link clicks is ' + (enabled ? 'on.' : 'off.');
     panel.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.opt === value)));
     window['ga-disable-' + id] = !enabled;
     if (!enabled || installed) return;
@@ -27,6 +27,11 @@
       if (!enabled) return;
       const project = event.target.closest('a[href^="#project/"]');
       if (project) tag('event', 'view_project', {project_id:project.hash.split('/')[1]});
+      const link = event.target.closest("a[href]");
+      if (!link) return;
+      if (link.hostname === "wa.me") tag("event", "whatsapp_click");
+      if (link.hostname === "www.linkedin.com") tag("event", "linkedin_click");
+      if (link.pathname.endsWith("/Sheshank-Gourshetty-Resume.pdf")) tag("event", "resume_click");
     });
   }
   panel.addEventListener('click', event => {
