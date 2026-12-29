@@ -30,7 +30,7 @@ function run(size) {
   out.textContent = 'Loading…';
   frame.width = size;
   frame.height = size < 390 ? 740 : 844;
-  frame.src = '../index.html';
+  frame.src = '../index.html?layout-check='+Date.now();
 }
 frame.onload = async () => {
   const doc = frame.contentDocument;
@@ -42,6 +42,11 @@ frame.onload = async () => {
   if (doc.documentElement.scrollWidth > w) issues.push('Horizontal overflow');
   if (doc.querySelectorAll('#projects .project').length !== 12) issues.push('Project count');
   if (doc.querySelector('#desk').hidden) issues.push('Desk initialization');
+  const desk = doc.querySelector(".bench-stage").getBoundingClientRect();
+  for (const item of doc.querySelectorAll(".desk-item")) {
+    const r = item.getBoundingClientRect();
+    if (r.left < desk.left || r.right > desk.right || r.bottom > desk.bottom || r.top < desk.top) issues.push(item.getAttribute("aria-label")+" extends past desk");
+  }
   for (const el of doc.querySelectorAll('h1,h2,.numbers,.hero-actions,.bench-options,.bench-controls,.reach')) {
     const r = el.getBoundingClientRect();
     if (r.width && (r.left < -1 || r.right > w+1 || el.scrollWidth > el.clientWidth+2)) issues.push('Overflow in '+(el.className||el.tagName));
