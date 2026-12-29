@@ -96,3 +96,5 @@
 @keyframes prize-beam {from{opacity:.22;transform:skewX(-14deg)}45%{opacity:1;transform:skewX(5deg)}}
 @keyframes prize-ember {32%{text-shadow:0 0 .3em #ff612b70}}
 @keyframes prize-dust {0%{opacity:0}35%{opacity:var(--light)}100%{opacity:0;transform:translate(var(--drift),-48px)}}
+
+.prize-scene > .certificate-link { display: block; }

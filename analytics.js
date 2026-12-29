@@ -18,9 +18,17 @@
     installed = true;
     window.dataLayer = window.dataLayer || [];
     tag('js', new Date());
-    tag('config', id, {allow_google_signals:false, allow_ad_personalization_signals:false});
+    // Only send the clean page path and referring origin in our configuration.
+    let source = '';
+    try { source = new URL(document.referrer).origin; } catch { /* Direct visit. */ }
+    tag('config', id, {
+      allow_google_signals: false, allow_ad_personalization_signals: false,
+      page_location: location.origin + location.pathname, page_referrer: source,
+      cookie_flags: 'SameSite=Lax;Secure'
+    });
     const script = document.createElement('script');
     script.async = true;
+    script.referrerPolicy = 'no-referrer';
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
     document.head.append(script);
     document.addEventListener('click', event => {
@@ -36,7 +44,7 @@
   }
   panel.addEventListener('click', event => {
     const value = event.target.dataset.opt;
-    if (!value) return;
+    if (value !== 'allow' && value !== 'decline') return;
     try { localStorage.setItem(key, value); } catch {}
     apply(value);
   });

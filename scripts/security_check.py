@@ -3,6 +3,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
+from integrity import asset_attributes
 
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS = []
@@ -14,57 +16,135 @@ PATTERNS = {
     "Stripe secret key": re.compile(r"\bsk_(?:live|test)_[A-Za-z0-9]{20,}\b"),
     "literal credential": re.compile(r'''(?i)\b(?:password|api[_-]?secret|client[_-]?secret|access[_-]?token)\s*[:=]\s*["'][^"'\s]{12,}["']'''),
 }
-class Page(HTMLParser):
-    def __init__(self, path):
-        super().__init__(); self.path = path; self.csp = ""; self.script = False
-    def handle_starttag(self, tag, attributes):
-        a = dict(attributes)
-        if tag == "meta" and a.get("http-equiv", "").lower() == "content-security-policy":
-            self.csp = a.get("content", "")
-        if tag == "script":
-            src = a.get("src", "")
-            if src and not re.fullmatch(r"\./[\w./-]+\.js(?:\?[\w=.-]+)?", src):
-                ERRORS.append(f"{self.path}: unapproved script source")
-            if not src and a.get("type") != "application/ld+json":
-                ERRORS.append(f"{self.path}: inline executable script")
-        if any(k.startswith("on") for k in a):
-            ERRORS.append(f"{self.path}: inline event handler")
-        if a.get("target") == "_blank" and "noopener" not in a.get("rel", "").split():
-            ERRORS.append(f"{self.path}: unsafe new tab")
-        if tag in ("iframe", "object", "embed"):
-            ERRORS.append(f"{self.path}: unexpected embedded content")
-        for attr in ("href", "src", "action"):
-            value = a.get(attr) or ""
-            if value.strip().lower().startswith(("javascript:", "http://")):
-                ERRORS.append(f"{self.path}: insecure {attr}")
 
-for name in ("index.html", "privacy.html"):
-    page = Page(name)
-    page.feed((ROOT / name).read_text())
-    directives = {x.split()[0]: x.split()[1:] for x in page.csp.split(";") if x.strip()}
-    scripts = directives.get("script-src", directives.get("default-src", []))
-    if any(x in scripts for x in ("'unsafe-inline'", "'unsafe-eval'", "*", "https:", "http:")):
-        ERRORS.append(f"{name}: overly permissive script policy")
-    for d in ("default-src", "object-src", "base-uri", "form-action", "frame-src"):
-        if directives.get(d) != ["'none'"]:
-            ERRORS.append(f"{name}: missing restrictive {d}")
-    if name == "index.html" and set(scripts) != {"'self'", "https://www.googletagmanager.com/gtag/"}:
-        ERRORS.append(f"{name}: unexpected script allowlist")
+# Changes to the approved network destinations require a deliberate review.
+GTM = "https://www.googletagmanager.com"
+GA = "https://*.google-analytics.com"
+DENY = "'none'"
+LOCAL = "'self'"
+common = {
+    "default-src": DENY, "base-uri": DENY, "object-src": DENY,
+    "form-action": DENY, "style-src": LOCAL, "frame-src": DENY,
+    "upgrade-insecure-requests": "",
+}
+policies = {
+    "index.html": dict(common, **{
+        "script-src": f"{LOCAL} {GTM}/gtag/", "script-src-attr": DENY,
+        "style-src-attr": DENY, "font-src": LOCAL, "media-src": LOCAL,
+        "img-src": f"{LOCAL} {GA} {GTM}", "manifest-src": LOCAL,
+        "connect-src": f"{GA} {GTM} https://*.google.com",
+        "child-src": DENY, "worker-src": DENY,
+    }),
+    "privacy.html": dict(common, **{"font-src": LOCAL, "img-src": LOCAL}),
+    "tests/responsive.html": dict(common, **{"script-src": LOCAL, "frame-src": LOCAL}),
+}
+expected = {
+    "index.html": ["main.css", "projects.js", "main.js", "studio.css", "recognition.css",
+                   "desk.css", "recognition.js", "studio.js", "exhibits.js", "desk.js", "analytics.js"],
+    "privacy.html": ["privacy.css"],
+    "tests/responsive.html": ["responsive.css", "responsive.js"],
+}
+
+class Page(HTMLParser):
+    def __init__(self, name):
+        super().__init__()
+        self.name = name
+        self.csp = None
+        self.referrer = None
+        self.assets = []
+
+    def error(self, reason):
+        ERRORS.append(f"{self.name}:{self.getpos()[0]}: {reason}")
+
+    def handle_starttag(self, tag, attributes):
+        a = {k: v or "" for k, v in attributes}
+        if len(a) != len(attributes):
+            self.error("duplicate attribute")
+        if tag == "meta":
+            header = a.get("http-equiv", "").lower()
+            if header == "content-security-policy":
+                if self.csp is not None:
+                    self.error("duplicate CSP")
+                parts = [x.strip().split() for x in a.get("content", "").split(";") if x.strip()]
+                self.csp = {p[0]: " ".join(p[1:]) for p in parts}
+                if len(parts) != len(self.csp):
+                    self.error("duplicate CSP directive")
+            elif header:
+                self.error("unexpected HTTP equivalent")
+            if a.get("name", "").lower() == "referrer":
+                self.referrer = a.get("content")
+        if tag in ("script", "link", "body", "img") and self.csp is None:
+            self.error("CSP must precede resources")
+        if tag == "script":
+            if "src" in a:
+                self.asset(a["src"], "js", a)
+            elif a.get("type") != "application/ld+json":
+                self.error("inline executable script")
+        if tag == "link" and "stylesheet" in a.get("rel", "").lower().split():
+            self.asset(a.get("href", ""), "css", a)
+        if "style" in a or any(k.startswith("on") for k in a):
+            self.error("inline style or event handler")
+        if a.get("target", "").lower() == "_blank" and not {"noopener", "noreferrer"} <= set(a.get("rel", "").split()):
+            self.error("unprotected new tab")
+        if tag in ("object", "embed", "form", "style", "base") or (tag == "iframe" and self.name != "tests/responsive.html"):
+            self.error("unexpected " + tag)
+        for attr in ("href", "src", "action", "xlink:href", "poster"):
+            url = a.get(attr, "").strip()
+            parsed = urlsplit(url)
+            if parsed.scheme not in ("", "https", "mailto", "tel") or url.startswith("//") or "\\" in url:
+                self.error(f"unapproved URL type in {attr}")
+            if parsed.hostname and parsed.hostname not in {
+                "bysheshank.github.io", "wa.me", "www.linkedin.com",
+                "docs.github.com", "policies.google.com"
+            }:
+                self.error("unexpected destination, review before adding")
+
+    def asset(self, url, ext, attributes):
+        item = urlsplit(url)
+        if not re.fullmatch(r"\./[A-Za-z0-9_-]+\." + ext, item.path) or item.netloc or item.scheme:
+            self.error("unapproved asset path")
+            return
+        path = (ROOT / self.name).parent / item.path
+        self.assets.append(path.name)
+        if not path.is_file():
+            self.error("missing asset " + path.name)
+            return
+        version, digest = asset_attributes(path)
+        if attributes.get("integrity") != digest or item.query != "v=" + version:
+            self.error(f"{path.name} integrity mismatch. Review changes, then run python3 scripts/integrity.py")
 
 for path in ROOT.rglob("*"):
-    if not path.is_file() or path == Path(__file__) or ".git" in path.parts:
+    if ".git" in path.parts or "__pycache__" in path.parts:
         continue
-    if path.name in (".env", ".env.local", "id_rsa", "id_ed25519") or path.suffix in (".pem", ".key", ".p12"):
-        ERRORS.append(f"{path.relative_to(ROOT)}: possible private credential file")
-    if path.suffix.lower() not in (".js", ".html", ".css", ".svg", ".json", ".xml", ".yml", ".yaml", ".md", ".txt", ".py"):
+    name = path.relative_to(ROOT).as_posix()
+    if path.is_symlink():
+        ERRORS.append(f"{name}: unexpected symlink")
         continue
+    if not path.is_file() or path == Path(__file__):
+        continue
+    if path.name.startswith(".env") or path.name in ("id_rsa", "id_ed25519", ".netrc", ".npmrc") or path.suffix.lower() in (".pem", ".key", ".p12", ".pfx", ".kdbx"):
+        ERRORS.append(f"{name}: possible credential file")
+    if path.suffix.lower() not in (".js", ".html", ".htm", ".css", ".svg", ".json", ".xml", ".yml", ".yaml", ".md", ".txt", ".py", ".mjs", ".cjs", ".vcf", ".toml", ".sh"):
+        continue
+    text = path.read_text(errors="replace")
     for label, pattern in PATTERNS.items():
-        if pattern.search(path.read_text(errors="replace")):
-            ERRORS.append(f"{path.relative_to(ROOT)}: possible {label}")
-    if path.suffix == ".js" and re.search(r"\beval\s*\(|\bnew\s+Function\s*\(", path.read_text()):
-        ERRORS.append(f"{path.relative_to(ROOT)}: dynamic code execution")
+        if pattern.search(text):
+            ERRORS.append(f"{name}: possible {label}")
+    if path.suffix.lower() in (".js", ".mjs", ".cjs") and re.search(
+        r"\beval\s*\(|\bnew\s+Function\s*\(|\.(?:innerHTML|outerHTML|cssText)\s*[+]?=|\.insertAdjacentHTML\s*\(|document\.write(?:ln)?\s*\(", text):
+        ERRORS.append(f"{name}: unsafe dynamic code or markup sink")
+    if path.suffix.lower() in (".htm", ".html") and name not in policies:
+        ERRORS.append(f"{name}: page needs a security policy and check")
+
+for name, policy in policies.items():
+    page = Page(name)
+    page.feed((ROOT / name).read_text(encoding="utf-8"))
+    page.close()
+    if page.csp != policy or page.referrer not in {"no-referrer", "strict-origin"}:
+        ERRORS.append(f"{name}: unexpected content or referrer policy")
+    if page.assets != expected[name]:
+        ERRORS.append(f"{name}: unexpected or missing scripts/styles")
 
 if ERRORS:
-    print("\n".join(ERRORS), file=sys.stderr)
-    sys.exit(1)
-print("PASS: CSP, script restrictions, link safety and common credential patterns.")
+    sys.exit("\n".join(ERRORS))
+print("PASS: policies, resource integrity, approved sources, external links and credential patterns.")

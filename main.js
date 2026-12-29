@@ -2,7 +2,17 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
-const icon = name => '<svg class="ico" aria-hidden="true"><use href="#' + name + '"/></svg>';
+// Only clone static fragments shipped in index.html. Project content is plain text.
+function fragment(name) {
+  return document.importNode(document.getElementById('tpl-' + name).content, true);
+}
+// GitHub Pages cannot set frame-ancestors via HTML. Keep framed cards
+// visible but disable interactions when another origin embeds the page.
+if (window.top !== window.self) {
+  let sameOrigin = false;
+  try { sameOrigin = window.top.location.origin === location.origin; } catch { /* cross-origin */ }
+  if (!sameOrigin) document.body.inert = true;
+}
 const email = 'sheshankop@gmail.com';
 
 const menuButton=$('.hamburger');
@@ -30,7 +40,7 @@ async function copyValue(value,done){
     await navigator.clipboard.writeText(value);
   }catch{
     const target=document.createElement('textarea');
-    target.value=value;target.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    target.value=value;Object.assign(target.style,{position:'fixed',top:'0',left:'0',opacity:'0'});
     (viewer.open?viewer:document.body).append(target);
     target.select();const ok=document.execCommand('copy');target.remove();
     if(!ok){window.prompt('Copy this text',value);return;}
@@ -38,7 +48,7 @@ async function copyValue(value,done){
   announce(done);
 }
 $('#copy').onclick=()=>copyValue(email,'Email copied');
-$('#share').onclick=()=>copyValue(location.href,'Page link copied');
+$('#share').onclick=()=>copyValue(location.origin+location.pathname+location.hash,'Page link copied');
 function localTime(){
   const date=new Date();
   $('#clock').textContent=date.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
@@ -102,7 +112,7 @@ const coverObserver='IntersectionObserver' in window?new IntersectionObserver(en
 let filter='all',visibleProjects=projects;
 for(const [key,[label,long]] of Object.entries({all:['All work','All work'],...disciplines})){
  const b=document.createElement('button');b.dataset.filter=key;b.title=long;b.setAttribute('aria-label',long);
- if(key==='ai')b.innerHTML=icon('mono');
+ if(key==='ai')b.append(fragment('ai-icon'));
  b.append(label);b.onclick=()=>showIndex(key);filters.append(b);
 }
 function showIndex(selected){
@@ -119,7 +129,7 @@ function showIndex(selected){
    const link=document.createElement('a');
    link.className='project '+p.layout;link.href='#project/'+p.id;
    link.style.setProperty('--delay',Math.min(i*35,200)+'ms');
-   link.innerHTML='<div class="frame"><div class="print"><img alt="" draggable="false"></div></div><div class="project-info"><div><h3></h3><p></p></div><span class="pager"></span><span class="jump">'+icon('ne')+'</span></div>';
+   link.append(fragment('project'));
    const cover=$('img',link);
    cover.loading='lazy';cover.fetchPriority='low';
    const key=p.cover||p.pages[0][0];

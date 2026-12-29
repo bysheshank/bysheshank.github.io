@@ -1,0 +1,15 @@
+# Keep local configuration, credential files and generated archives out of Pages.
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+*.log
+*.zip
+*.bundle
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store

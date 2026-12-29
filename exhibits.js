@@ -14,7 +14,8 @@ function build(){
   const key=p.cover||p.pages[0][0];
   const wall=document.createElement('div'),print=new Image(),tab=document.createElement('button');
   wall.className='wall';
-  wall.innerHTML='<div class="track"></div><div class="gallery-frame"></div><span class="plaque">'+pad(i+1)+'</span>';
+  wall.append(fragment('wall'));
+  $('.plaque',wall).textContent=pad(i+1);
   print.alt='';print.draggable=false;print.decoding='async';
   print.onload=()=>wall.style.setProperty('--aspect',print.naturalWidth/print.naturalHeight);
   print.onerror=()=>{print.onerror=null;print.src=media(key)};
@@ -251,8 +252,9 @@ async function startExhibit(){
  let live=true,anim=0,redraw=0,drag,draw=()=>{},tilt=0;
  host.dataset.kind=kind;host.hidden=false;viewer.classList.add('showing');
  toggle.textContent='Artwork';toggle.setAttribute('aria-pressed','true');
- host.innerHTML='<div class="showpiece"><span role="status">Loading preview…</span></div><div class="playbar"><label for="dial">'+label+'</label><input id="dial" type="range" min="0" max="1000"><button id="demo">'+action+'</button></div>';
+ host.replaceChildren(fragment('controls'));
  const box=$('.showpiece',host),dial=$('#dial'),btn=$('#demo'),caption=$('label',host);
+ caption.textContent=label;btn.textContent=action;
  const levels=sequence?p.pages.length-1:1000;
  dial.max=levels;dial.value=Math.round(v*levels);dial.disabled=btn.disabled=true;
  const resize=new ResizeObserver(()=>update(v));resize.observe(box);
@@ -329,7 +331,7 @@ async function startExhibit(){
        waterScene(c,img,imgs[original?2:1],(original ? .318 : .818)+f-.5,W,H,ink)
      }
    }else if(kind==='jewels'){
-     box.innerHTML='<div class="lux"><div class="case-edge"></div><div class="case-side"></div><div class="cushion"></div><div class="lid"><div class="outer"><span></span></div><div class="lining"><span></span></div></div></div>';
+     box.replaceChildren(fragment('jewellery'));
      $$('.lid span',box).forEach(mark=>mark.style.backgroundImage='url("'+img.src+'")');
      draw=f=>{
        box.style.setProperty('--lid',f*104+'deg');box.style.setProperty('--lift',Math.min(1,f*1.35));
@@ -338,7 +340,7 @@ async function startExhibit(){
      };
    }else if(sequence){
      const screen=kind==='screen';
-     box.innerHTML=screen?'<div class="device"><div class="display"></div><div class="base"></div></div>':'<div class="street"><div class="display"></div></div>';
+     box.replaceChildren(fragment(screen?'screen':'street'));
      const slot=$('.display',box);
      if(!screen)$('.street',box).style.backgroundImage='url("'+img.src+'")';
      let last=-1;
@@ -362,7 +364,7 @@ async function startExhibit(){
        slot.onpointerdown=e=>{if(slot.scrollHeight>slot.clientHeight+3)e.stopPropagation()}
      }
    }else if(kind==='social'){
-     box.innerHTML='<div class="phone-shell"><div class="phone-glass"><div class="feed"><div class="post-title">GK Jewellers</div><div class="campaign"></div><div class="post-copy"><b>GK Jewellers</b><br>Share your story, express your style.</div><div class="campaign detail"></div></div></div></div>';
+     box.replaceChildren(fragment('social'));
      $$('.campaign',box).forEach(card=>card.style.backgroundImage='url("'+img.src+'")');
      const feed=$('.feed',box);
      draw=f=>{feed.style.translate='0 '+(-f*Math.max(0,feed.scrollHeight-feed.parentElement.clientHeight))+'px';btn.textContent=f>.51?'Back to top':'Scroll down'}
@@ -377,11 +379,12 @@ async function startExhibit(){
        d[i+3]=opacity>.05?255*opacity:0
      }
      c.putImageData(pixels,0,0);
-     box.innerHTML='<div class="sign"></div>';$('.sign',box).append(mark)
+     box.replaceChildren(fragment('sign'));$('.sign',box).append(mark)
    }else{
      const framed=['double','hampi','inkproof'].includes(kind);
-     box.innerHTML='<div class="mount '+(framed?'framed':'sheet-stack')+'"><div class="surface"></div></div>';
+     box.replaceChildren(fragment('mount'));
      const mount=$('.mount',box),surface=$('.surface',box);
+     mount.classList.add(framed?'framed':'sheet-stack');
      mount.style.setProperty('--ratio',img.naturalWidth/img.naturalHeight);
      surface.append(img);
      img.alt=p.pages[0][1]

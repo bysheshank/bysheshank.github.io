@@ -1,0 +1,6 @@
+# The deployment must serve the same bytes the browser checks with SRI.
+*.css text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.py text eol=lf
+*.yml text eol=lf

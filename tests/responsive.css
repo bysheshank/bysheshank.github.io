@@ -1,0 +1,4 @@
+body{font:16px/1.5 system-ui;margin:20px;background:#eee}
+button{font:inherit;padding:.35em .6em;margin:.1em;cursor:pointer}
+iframe{display:block;border:1px solid #999;background:#fff}
+output{display:block;margin:.6em 0;max-width:80ch}

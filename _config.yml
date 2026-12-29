@@ -1,0 +1,7 @@
+# Serve only site content on Pages. Maintenance files stay available in Git.
+exclude:
+  - README.md
+  - SECURITY.md
+  - scripts
+  - tests
+  - .github
