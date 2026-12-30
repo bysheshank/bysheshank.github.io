@@ -100,15 +100,7 @@ $$('.switch button').forEach(b=>b.onclick=()=>{
 
 // A single project catalogue drives the index, filtered lists and viewer.
 const filters=$('#filters'),index=$('#projects'),category=$('#category');
-// Keep the layout in place while loading only the approaching rows.
-const coverObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- for(const {isIntersecting,target} of entries){
-  if(!isIntersecting||!target.isConnected)continue;
-  coverObserver.unobserve(target);
-  const image=$('img',target);
-  image.src=image.dataset.cover;
- }
-},{rootMargin:matchMedia('(max-width:760px)').matches?'160px 0px':'340px 0px'}):null;
+// Let the browser schedule off-screen covers; avoid double lazy-loading.
 let filter='all',visibleProjects=projects;
 for(const [key,[label,long]] of Object.entries({all:['All work','All work'],...disciplines})){
  const b=document.createElement('button');b.dataset.filter=key;b.title=long;b.setAttribute('aria-label',long);
@@ -116,7 +108,6 @@ for(const [key,[label,long]] of Object.entries({all:['All work','All work'],...d
  b.append(label);b.onclick=()=>showIndex(key);filters.append(b);
 }
 function showIndex(selected){
- coverObserver?.disconnect();
  filter=selected;
  visibleProjects=filter==='all'?projects:projects.filter(p=>p.type===filter||p.also?.includes(filter));
  $$('#filters button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.filter===filter));
@@ -131,19 +122,17 @@ function showIndex(selected){
    link.style.setProperty('--delay',Math.min(i*35,200)+'ms');
    link.append(fragment('project'));
    const cover=$('img',link);
-   cover.loading='lazy';cover.fetchPriority='low';
+   cover.loading=i<2?'eager':'lazy';cover.fetchPriority='auto';
    const key=p.cover||p.pages[0][0];
    cover.decoding="async";cover.alt=p.pages[0][1];
    cover.onerror=()=>{cover.onerror=null;cover.src=media(key)};
-   cover.dataset.cover=p.layout==='inkproof'?$('.hero-portrait').currentSrc||media(key):'./covers/'+key+'.webp';
-   if(!coverObserver)cover.src=cover.dataset.cover;
+   cover.src=p.layout==='inkproof'?$('.hero-portrait').currentSrc||media(key):'./covers/'+key+'.webp';
    $('h3',link).textContent=p.name;
    $('p',link).textContent=p.kind;
    $('.pager',link).textContent=p.pages.length>1?p.pages.length+(p.type==='web'?' screens':' pages'):'';
    list.append(link);
  });
  index.replaceChildren(list);
- if(coverObserver)for(const card of index.children)coverObserver.observe(card);
 }
 $('#reset').onclick=()=>{showIndex('all');$('#work').scrollIntoView()};
 $$('[data-view]').forEach(b=>b.onclick=()=>{
